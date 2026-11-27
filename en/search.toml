@@ -3,6 +3,11 @@ html_selector = "main"
 base_directory = "/home/runner/work/anotaciones/anotaciones/output/en"
 
 [[input.files]]
+path = "usb-rea-driver-linux.html"
+url = "/usb-rea-driver-linux"
+title = "usb-rea: generating a Linux driver for a USB gadget that only ships a Windows app"
+
+[[input.files]]
 path = "todo-fp-map.html"
 url = "/todo-fp-map"
 title = "todo-fp-map, or Spain's vocational training cycles on a map with SQLite in the browser"
@@ -586,6 +591,11 @@ title = "Django: links in object list"
 path = "settings-vars-processor.html"
 url = "/settings-vars-processor"
 title = "Settings vars processor"
+
+[[input.files]]
+path = "usb-rea-driver-linux-es.html"
+url = "/../usb-rea-driver-linux"
+title = "usb-rea: generar un driver Linux para un gadget USB que solo tiene app de Windows"
 
 [[input.files]]
 path = "todo-fp-map-es.html"

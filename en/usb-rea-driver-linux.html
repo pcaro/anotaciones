@@ -1,0 +1,536 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="HandheldFriendly" content="True" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,400;0,700;1,400&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" href="/en/theme/stylesheet/style.min.css">
+
+    <link id="dark-theme-style" rel="stylesheet" type="text/css"
+        disabled="disabled"
+    href="/en/theme/stylesheet/dark-theme.min.css">
+
+    <link id="pygments-dark-theme" rel="stylesheet" type="text/css"
+            disabled="disabled"
+          href="/en/theme/pygments/github.min.css">
+    <link id="pygments-light-theme" rel="stylesheet" type="text/css"
+          href="/en/theme/pygments/github.min.css">
+
+
+  <link rel="stylesheet"
+        type="text/css"
+        href="/en/theme/stork/stork.css" />
+
+  <link rel="stylesheet" type="text/css" href="/en/theme/font-awesome/css/fontawesome.css">
+  <link rel="stylesheet" type="text/css" href="/en/theme/font-awesome/css/brands.css">
+  <link rel="stylesheet" type="text/css" href="/en/theme/font-awesome/css/solid.css">
+
+  <link rel="stylesheet" type="text/css" href="/extras/custom.css">
+
+  <link rel="shortcut icon" href="/theme/img/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/theme/img/favicon.ico" type="image/x-icon">
+
+  <!-- Chrome, Firefox OS and Opera -->
+  <meta name="theme-color" content="#333333">
+  <!-- Windows Phone -->
+  <meta name="msapplication-navbutton-color" content="#333333">
+  <!-- iOS Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Microsoft EDGE -->
+  <meta name="msapplication-TileColor" content="#333333">
+
+  <link href="/en/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Annotations by Pablo Caro Atom">
+
+  <link href="/en/feeds/all.rss.xml" type="application/rss+xml" rel="alternate" title="Annotations by Pablo Caro RSS">
+
+<script data-goatcounter="https://pcaro.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+
+
+
+
+
+
+ 
+
+<meta name="author" content="Pablo Caro" />
+<meta name="description" content="usb-rea captures the traffic of a device&#39;s Windows app, infers the protocol with evidence and writes a pyusb driver for Linux." />
+<meta name="keywords" content="usb, linux, python, libusb, reverse-engineering, drivers" />
+
+<link
+  rel="alternate"
+  href="/en/usb-rea-driver-linux"
+  hreflang="en"
+/>
+<link
+  rel="alternate"
+  href="/en/../usb-rea-driver-linux"
+  hreflang="es"
+/>
+    <meta property="og:site_name" content="Annotations by Pablo Caro"/>
+  <meta property="og:title" content="usb-rea: generating a Linux driver for a USB gadget that only ships a Windows app"/>
+  <meta property="og:description" content="usb-rea captures the traffic of a device&#39;s Windows app, infers the protocol with evidence and writes a pyusb driver for Linux."/>
+  <meta property="og:locale" content="en_US"/>
+  <meta property="og:url" content="/en/usb-rea-driver-linux"/>
+  <meta property="og:type" content="article"/>
+  <meta property="article:published_time" content="2026-11-27 00:00:00+01:00"/>
+  <meta property="article:modified_time" content=""/>
+  <meta property="article:author" content="/en/author/pablo-caro.html">
+  <meta property="article:section" content="Linux"/>
+  <meta property="article:tag" content="usb"/>
+  <meta property="article:tag" content="linux"/>
+  <meta property="article:tag" content="python"/>
+  <meta property="article:tag" content="libusb"/>
+  <meta property="article:tag" content="reverse-engineering"/>
+  <meta property="article:tag" content="drivers"/>
+  <meta property="og:image" content="/theme/img/profile.png">
+ 
+  <title>Annotations by Pablo Caro &ndash; usb-rea: generating a Linux driver for a USB gadget that only ships a Windows app</title>
+
+
+</head>
+<body class="light-theme">
+
+<aside>
+  <div>
+    <a href="/en/">
+      <img src="/theme/img/profile.png" alt="Annotations" title="Annotations" />
+    </a>
+
+    <h1>
+      <a href="/en/">Annotations</a>
+    </h1>
+
+    <p>by Pablo Caro</p>
+     <p style="font-size: 0.9em; font-style: italic; margin-bottom: 20px">
+      Dumping my brain onto the internet. A collection of technical notes and solutions written for my future self, shared here in case they save someone else a headache.
+    </p>
+      <div class="stork">
+      <label for="sidebar-search" class="sr-only"
+        >Search articles</label
+      >
+      <div class="stork-input-wrap">
+      <input
+        id="sidebar-search"
+        class="stork-input"
+        type="text"
+        autocomplete="off"
+        name="q"
+        data-stork="sitesearch"
+        placeholder="Search..."
+        onclick="loadStorkIndex()"
+      />
+      </div>
+      <div class="stork-output" data-stork="sitesearch-output"></div>
+    </div>
+      <nav>
+      <ul class="list">
+             <li>
+          <a target="_self" href="http://x.com/pcaro">pcaro@X</a>
+        </li>
+        <li>
+          <a target="_self" href="https://github.com/pcaro/">pcaro@Github</a>
+        </li>
+        <li>
+          <a target="_self" href="https://www.linkedin.com/in/pcarorevuelta/">LinkedIn</a>
+        </li>
+      </ul>
+    </nav>
+      <nav class="sidebar-categories" aria-label="Categories">
+                                                                                                                                                           <a
+        href="/en/category/ia.html"
+        class="sidebar-category"
+        title="ia (18)"
+      >
+        <img
+          src="/images/categories/ia.png"
+          alt="ia"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">ia</span>
+      </a>
+      <a
+        href="/en/category/programacion.html"
+        class="sidebar-category"
+        title="Programación (30)"
+      >
+        <img
+          src="/images/categories/programacion.png"
+          alt="Programación"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Programación</span>
+      </a>
+      <a
+        href="/en/category/linux.html"
+        class="sidebar-category"
+        title="Linux (12)"
+      >
+        <img
+          src="/images/categories/linux.png"
+          alt="Linux"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Linux</span>
+      </a>
+      <a
+        href="/en/category/herramientas.html"
+        class="sidebar-category"
+        title="Herramientas (30)"
+      >
+        <img
+          src="/images/categories/herramientas.png"
+          alt="Herramientas"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Herramientas</span>
+      </a>
+      <a
+        href="/en/category/infraestructura.html"
+        class="sidebar-category"
+        title="Infraestructura (15)"
+      >
+        <img
+          src="/images/categories/infraestructura.png"
+          alt="Infraestructura"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Infraestructura</span>
+      </a>
+      <a
+        href="/en/category/documentacion.html"
+        class="sidebar-category"
+        title="Documentación (1)"
+      >
+        <img
+          src="/images/categories/documentacion.png"
+          alt="Documentación"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Documentación</span>
+      </a>
+      <a
+        href="/en/category/finanzas.html"
+        class="sidebar-category"
+        title="Finanzas (1)"
+      >
+        <img
+          src="/images/categories/finanzas.png"
+          alt="Finanzas"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Finanzas</span>
+      </a>
+      <a
+        href="/en/category/personal.html"
+        class="sidebar-category"
+        title="Personal (2)"
+      >
+        <img
+          src="/images/categories/personal.png"
+          alt="Personal"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Personal</span>
+      </a>
+      <a
+        href="/en/category/programming.html"
+        class="sidebar-category"
+        title="Programming (1)"
+      >
+        <span class="sidebar-category-icon">Pr</span>
+        <span class="sidebar-category-label">Programming</span>
+      </a>
+      <a
+        href="/en/category/tools.html"
+        class="sidebar-category"
+        title="Tools (8)"
+      >
+        <span class="sidebar-category-icon">To</span>
+        <span class="sidebar-category-label">Tools</span>
+      </a>
+    </nav>
+  </div>
+
+</aside>
+  <main>
+
+<nav>
+  <a href="/en/">Home</a>
+
+  <a href="/en/archives.html">Archives</a>
+  <a href="/en/categories.html">Categories</a>
+  <a href="/en/tags.html">Tags</a>
+  <a href="/en/search.html">Search</a>
+  <a href="/">Español</a>
+   <a href="javascript:void(0)" onclick="theme.switch('dark')">🌙</a>
+  <a href="javascript:void(0)" onclick="theme.switch('light')">☀</a>
+   <a href="/en/feeds/all.rss.xml">RSS</a>
+</nav>
+
+<article class="single">
+  <header>
+      <div class="translations">
+            <a href="/en/../usb-rea-driver-linux">Leer en español</a>
+    </div>
+
+    <h1 id="usb-rea-driver-linux">usb-rea: generating a Linux driver for a USB gadget that only ships a Windows app</h1>
+    <p>
+      Posted on Fri, 27 Nov 2026 in <a href="/en/category/linux.html">Linux</a>     </p>
+  </header>
+
+ 
+  <div><p>If you have a drawer of USB gadgets that only work with a Windows app (an RGB controller, an AIO screen, a "smart" lamp), the problem is always the same: the app talks to the device, the protocol is documented nowhere and on Linux there is nothing. The classic answer is Wireshark + usbmon + staring at bytes and hoping.</p>
+<p><a href="https://github.com/emirmrkaljevic/usb-rea">usb-rea</a> does exactly the step after Wireshark: it reads the capture, infers the command structure and writes you a report and a working <code>pyusb</code> driver.</p>
+<p><img alt="usb-rea on GitHub" src="/images/usb-rea.png"></p>
+<h2 id="what-it-actually-does">What it actually does<a class="headerlink" href="#what-it-actually-does" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Captures traffic with <strong>usbmon</strong> (Linux) or <strong>USBPcap</strong> (Windows) while you click things in the vendor app.</li>
+<li>You mark what you're doing (<code>brightness 0%</code>, <code>mode turbo</code>) and it labels the packets with that.</li>
+<li>Infers constants, counters, value fields, lookup tables and checksums (CRC16, sum8, xor8...).</li>
+<li>Writes <code>report.md</code> with <strong>every claim linked to the Wireshark frame number</strong>, a standalone <code>pyusb</code> driver and even a Wireshark Lua dissector.</li>
+<li>It also runs as an <strong>MCP server</strong>, so an agent can drive it.</li>
+</ul>
+<p>What stands out isn't the generated code, it's that the report is verifiable: if it says byte 6 is a CRC16 Modbus, it shows you the frame where that's visible.</p>
+<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
+<p>The README says <code>pip install</code>, but I use <code>uv</code> for everything:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>usb-rea
+usb-rea<span class="w"> </span>--version
+</code></pre></div>
+
+<h2 id="try-it-without-hardware">Try it without hardware<a class="headerlink" href="#try-it-without-hardware" title="Permanent link">&para;</a></h2>
+<p>There's a demo mode that builds a synthetic capture and runs the whole pipeline. It's the best way to see whether it fits before fighting with <code>usbmon</code>:</p>
+<div class="highlight"><pre><span></span><code>usb-rea<span class="w"> </span>demo<span class="w"> </span>--device<span class="w"> </span>fan
+</code></pre></div>
+
+<p>The output (abridged) is this:</p>
+<div class="highlight"><pre><span></span><code>mode         100%  0x5a | counter (+1 per message) | 0x30 | lookup 1→0x11, 2→0x22, 3→0x47 | 0x00 | 0x00 | u16le crc16_modbus(bytes[0:6])
+fan          100%  0x5a | counter (+1 per message) | 0x10 | u16be round(value * 1 + 0) | 0x00 | u16le crc16_modbus(bytes[0:6])
+color        100%  0x5a | counter (+1 per message) | 0x20 | RGB bytes | u16le crc16_modbus(bytes[0:6])
+  color only sent while mode 3: the driver sets it first
+
+handshake (3 messages sent once when the app opens the device):
+  1. 5a 00 01 00 00 00 0d 1d -&gt; a5 01 ?? ?? ?? ?? ??
+  2. 5a 00 02 38 b4 e6 52 1e 1e -&gt; a5 02 ?? ??
+  3. 5a 00 03 01 00 00 5d 65 -&gt; a5 03 01 ??
+
+device replies:
+poll 1       7/7  0xa5 | = query byte 2 (0x40) | u16le rpm = raw, seen 800..4011 | u8 temp = raw, seen 35..38 | mode: 0x11 = silent, 0x22 = balanced, 0x47 = turbo
+</code></pre></div>
+
+<p>Notice the detail: <strong>"color only sent while mode 3: the driver sets it first"</strong>. That isn't in any byte, it's an ordering dependency between commands inferred from the capture. And in the handshake it detects that byte 2 of the reply branches what the app sends next.</p>
+<p>Three files come out of that: <code>report.md</code>, <code>fan_driver.py</code> and <code>fan.lua</code>.</p>
+<h2 id="the-real-flow-with-a-device">The real flow with a device<a class="headerlink" href="#the-real-flow-with-a-device" title="Permanent link">&para;</a></h2>
+<p>First, check whether someone already documented that VID:PID. It saves the whole afternoon:</p>
+<div class="highlight"><pre><span></span><code>usb-rea<span class="w"> </span>lookup<span class="w"> </span>1e71:170e
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="mi">1</span><span class="n">e71</span><span class="o">:</span><span class="mi">170</span><span class="n">e</span><span class="w">  </span><span class="n">NZXT</span><span class="w"> </span><span class="n">Kraken</span><span class="w"> </span><span class="n">X</span><span class="w"> </span><span class="o">(</span><span class="n">X42</span><span class="o">,</span><span class="w"> </span><span class="n">X52</span><span class="o">,</span><span class="w"> </span><span class="n">X62</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">X72</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">NZXT</span><span class="o">)</span>
+<span class="w">  </span><span class="n">protocol</span><span class="o">:</span><span class="w"> </span><span class="n">documented</span>
+<span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">liquidctl</span><span class="o">:</span><span class="w"> </span><span class="n">https</span><span class="o">://</span><span class="n">github</span><span class="o">.</span><span class="na">com</span><span class="sr">/liquidctl/liquidctl/blob/main/liquidctl/driver/kraken2.py (fan/</span><span class="n">pump</span><span class="w"> </span><span class="n">duty</span><span class="o">,</span><span class="w"> </span><span class="n">lighting</span><span class="o">,</span><span class="w"> </span><span class="n">status</span><span class="o">)</span>
+<span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">OpenRGB</span><span class="o">:</span><span class="w"> </span><span class="n">https</span><span class="o">://</span><span class="n">github</span><span class="o">.</span><span class="na">com</span><span class="sr">/CalcProgrammer1/OpenRGB/blob/master/Controllers/NZXTKrakenController/</span><span class="n">NZXTKrakenControllerDetect</span><span class="o">.</span><span class="na">cpp</span><span class="w"> </span><span class="o">(</span><span class="n">RGB</span><span class="w"> </span><span class="n">lighting</span><span class="o">)</span>
+<span class="w">  </span><span class="n">note</span><span class="o">:</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">matching</span><span class="w"> </span><span class="n">USB</span><span class="w"> </span><span class="n">ID</span><span class="w"> </span><span class="n">alone</span><span class="w"> </span><span class="n">does</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="n">prove</span><span class="w"> </span><span class="n">your</span><span class="w"> </span><span class="n">unit</span><span class="w"> </span><span class="n">speaks</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="n">protocol</span><span class="o">;</span><span class="w"> </span><span class="n">check</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">project</span><span class="err">&#39;</span><span class="n">s</span><span class="w"> </span><span class="n">notes</span><span class="o">.</span>
+</code></pre></div>
+
+<p>If it's not in the table, you capture (<code>usbmon</code> needs the module loaded and root):</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>modprobe<span class="w"> </span>usbmon
+usb-rea<span class="w"> </span>capture<span class="w"> </span>start<span class="w"> </span>-o<span class="w"> </span>lamp.pcapng
+usb-rea<span class="w"> </span>mark<span class="w"> </span>-m<span class="w"> </span>lamp.pcapng.actions.json<span class="w"> </span><span class="s2">&quot;brightness 0%&quot;</span>
+<span class="c1"># now set the app to 0%</span>
+usb-rea<span class="w"> </span>mark<span class="w"> </span>-m<span class="w"> </span>lamp.pcapng.actions.json<span class="w"> </span><span class="s2">&quot;brightness 50%&quot;</span>
+usb-rea<span class="w"> </span>mark<span class="w"> </span>-m<span class="w"> </span>lamp.pcapng.actions.json<span class="w"> </span><span class="s2">&quot;brightness 100%&quot;</span>
+usb-rea<span class="w"> </span>capture<span class="w"> </span>stop
+usb-rea<span class="w"> </span>report<span class="w"> </span>lamp.pcapng<span class="w"> </span>-o<span class="w"> </span>report.md
+usb-rea<span class="w"> </span>scaffold<span class="w"> </span>lamp.pcapng<span class="w"> </span>-o<span class="w"> </span>lamp_driver.py
+</code></pre></div>
+
+<p>Three values minimum per setting, otherwise it can't tell a linear field from a constant. If you capture on Windows with USBPcap there are no markers: you pass the action list in order and it splits the traffic at the pauses.</p>
+<h2 id="limitations-that-matter">Limitations that matter<a class="headerlink" href="#limitations-that-matter" title="Permanent link">&para;</a></h2>
+<ul>
+<li>It's <strong>alpha</strong> (v0.7.14). Linear fits must survive leave-one-out validation; if they don't, it falls back to a lookup table and says so.</li>
+<li><strong>Lookup tables only cover the values you captured</strong>. If the RGB has 16 modes and you captured 3, you get 3.</li>
+<li>A matching VID:PID doesn't imply the same protocol (firmware revisions change bytes).</li>
+<li>Sending packets to real hardware is on you: <code>replay</code> exists but asks for <code>--yes</code>.</li>
+</ul>
+<p>The project is validated against protocols already documented by <code>liquidctl</code> and <code>rivalcfg</code> (it recovers the Kraken X fan command byte for byte) and against public Wireshark captures. The author asks for captures of new devices in <a href="https://github.com/emirmrkaljevic/usb-rea/discussions/1">a repo discussion</a>.</p>
+<h2 id="when-does-it-make-sense">When does it make sense?<a class="headerlink" href="#when-does-it-make-sense" title="Permanent link">&para;</a></h2>
+<p>The typical case: cheap device, ugly Windows app, zero docs and a wish to use it on Linux without a VM with passthrough. The usual outcome there is leaving it unused, because the alternative (writing the driver by hand after hours of staring at hex in Wireshark) is too expensive. This gets you the protocol, and with a bit of vibe coding you have the device working in a while.</p>
+<p>If udev gives you trouble afterwards, remember <code>hidraw</code> devices on Linux need permission rules, as I wrote in <a href="/en/vial-linux-udev">configuring udev permissions for Vial</a>.</p>
+<p><em>Source</em>: <a href="https://github.com/emirmrkaljevic/usb-rea">usb-rea on GitHub</a> and <a href="https://www.cnx-software.com/2026/11/27/usb-rea-generates-a-linux-driver-for-your-windows-only-usb-gadget/">CNX Software</a></p></div>
+  <div class="tag-cloud">
+    <p>
+       <a href="/en/tag/usb.html">usb</a>
+      <a href="/en/tag/linux.html">linux</a>
+      <a href="/en/tag/python.html">python</a>
+      <a href="/en/tag/libusb.html">libusb</a>
+      <a href="/en/tag/reverse-engineering.html">reverse-engineering</a>
+      <a href="/en/tag/drivers.html">drivers</a>
+     </p>
+  </div>
+
+    <div class="neighbors">
+    <a class="btn float-left" href="/en/todo-fp-map" title="todo-fp-map, or Spain's vocational training cycles on a map with SQLite in the browser">
+      <i class="fa fa-angle-left"></i> Previous Post
+    </a>
+  </div>
+   <div class="related-posts">
+    <h4>You might enjoy</h4>
+    <ul class="related-posts">
+      <li>
+        <a href="/en/tdt-local-docker"
+          >Spanish DTT in the NAS: a Docker image for tdt-local</a
+        >
+      </li>
+      <li>
+        <a href="/en/opencode-sesiones-remotas-tailscale-pwa"
+          >OpenCode on Your Phone: Remote Sessions with Tailscale and the Web App as a PWA</a
+        >
+      </li>
+      <li>
+        <a href="/en/opencode-desktop-linux"
+          >From OpenCode in the terminal to OpenCode Desktop (on Linux)</a
+        >
+      </li>
+      <li>
+        <a href="/en/markdownpart-kate-preview"
+          >Markdown Preview in Kate Editor with markdownpart</a
+        >
+      </li>
+      <li>
+        <a href="/en/vial-linux-udev"
+          >Configuring udev permissions for Vial on Linux</a
+        >
+      </li>
+    </ul>
+  </div>
+  <!-- Disqus -->
+<div id="disqus_thread"></div>
+<script type="text/javascript">
+    var disqus_shortname = 'anotaciones';
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>
+    Please enable JavaScript to view comments.
+</noscript>
+<!-- End Disqus -->
+ </article>
+
+<footer>
+<p>
+  &copy; 2026  - This work is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/3.0/deed.en_US" target="_blank">Creative Commons Attribution-ShareAlike</a>
+</p>
+<p>
+  Built with <a
+    href="http://getpelican.com"
+    target="_blank"
+    >Pelican</a
+  > using <a href="http://bit.ly/flex-pelican" target="_blank">Flex</a
+  > theme   <script
+    id="dark-theme-script"
+    src="/en/theme/dark-theme/dark-theme.min.js"
+    data-enable-auto-detect-theme="False"
+    data-default-theme="light"
+    type="text/javascript"
+  ></script>
+</p><p>
+  <a rel="license"
+     href="http://creativecommons.org/licenses/by-sa/3.0/"
+     target="_blank">
+    <img alt="Creative Commons License"
+         title="Creative Commons License"
+         style="border-width:0"
+           src="https://i.creativecommons.org/l/by-sa/3.0/80x15.png"
+         width="80"
+         height="15"/>
+  </a>
+</p></footer>  </main>
+
+<script type="application/ld+json">
+{
+  "@context" : "http://schema.org",
+  "@type" : "Blog",
+  "name": " Annotations by Pablo Caro ",
+  "url" : "/en",
+  "image": "/theme/img/profile.png",
+  "description": ""
+}
+</script>  <script src="https://files.stork-search.net/releases/v1.6.0/stork.js"></script>
+  <script>
+    window.storkIndexLoaded = false;
+    window.loadStorkIndex = function () {
+      if (window.storkIndexLoaded) {
+        return;
+      }
+      if (typeof stork === 'undefined') {
+        setTimeout(window.loadStorkIndex, 100);
+        return;
+      }
+      var url = "/en/search-index.st";
+      var opts = { showProgress: false };
+      stork.register("sitesearch", url, opts);
+      try {
+        stork.register("sitesearch-page", url, opts);
+      } catch (e) {
+        // Search page input not in DOM on this page — index still registered
+      }
+      window.storkIndexLoaded = true;
+    }
+  </script>
+
+
+  <button id="back-to-top" aria-label="Back to top" title="Back to top">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M10 16V4m0 0L5 9m5-5l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <script>
+  (function() {
+    var btn = document.getElementById('back-to-top');
+    if (!btn) return;
+    var ticking = false;
+    function onScroll() {
+      if (!ticking) {
+        requestAnimationFrame(function() {
+          btn.classList.toggle('visible', window.scrollY > 500);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }
+    btn.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    window.addEventListener('scroll', onScroll, { passive: true });
+  })();
+  </script>
+</body>
+</html>

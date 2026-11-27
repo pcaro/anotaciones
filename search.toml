@@ -3,6 +3,11 @@ html_selector = "main"
 base_directory = "/home/runner/work/anotaciones/anotaciones/output"
 
 [[input.files]]
+path = "usb-rea-driver-linux.html"
+url = "/usb-rea-driver-linux"
+title = "usb-rea: generar un driver Linux para un gadget USB que solo tiene app de Windows"
+
+[[input.files]]
 path = "todo-fp-map.html"
 url = "/todo-fp-map"
 title = "todo-fp-map, o los ciclos de FP de España en un mapa con SQLite en el navegador"
@@ -1011,6 +1016,11 @@ title = "Corrector ortográfico de firefox 2.0 en castellano"
 path = "primera-anotacion-de-prueba.html"
 url = "/primera-anotacion-de-prueba"
 title = "Primera anotación de prueba"
+
+[[input.files]]
+path = "usb-rea-driver-linux-en.html"
+url = "/en/usb-rea-driver-linux"
+title = "usb-rea: generating a Linux driver for a USB gadget that only ships a Windows app"
 
 [[input.files]]
 path = "todo-fp-map-en.html"
