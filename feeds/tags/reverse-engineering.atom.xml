@@ -1,5 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>Anotaciones por Pablo Caro - reverse-engineering</title><link href="https://pablocaro.es/" rel="alternate"></link><link href="https://pablocaro.es/feeds/tags/reverse-engineering.atom.xml" rel="self"></link><id>https://pablocaro.es/</id><updated>2026-11-27T00:00:00+01:00</updated><subtitle>by Pablo Caro</subtitle><entry><title>usb-rea: generar un driver Linux para un gadget USB que solo tiene app de Windows</title><link href="https://pablocaro.es/usb-rea-driver-linux" rel="alternate"></link><published>2026-11-27T00:00:00+01:00</published><updated>2026-11-27T00:00:00+01:00</updated><author><name>Pablo Caro</name></author><id>tag:pablocaro.es,2026-11-27:/usb-rea-driver-linux</id><summary type="html">&lt;p&gt;usb-rea captura el tráfico de la app de Windows de un dispositivo USB, deduce el protocolo con evidencias y escribe un driver pyusb para Linux.&lt;/p&gt;</summary><content type="html">&lt;p&gt;Si tienes un cajón con cacharros USB que solo funcionan con una app de Windows (un controlador RGB, la pantalla de un AIO, una lámpara "smart"), el problema es siempre el mismo: la app habla con el dispositivo, el protocolo no está documentado en ningún sitio y en Linux no hay nada. La salida clásica es Wireshark + usbmon + mirar bytes a mano y rezar.&lt;/p&gt;
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Anotaciones por Pablo Caro - reverse-engineering</title><link href="https://pablocaro.es/" rel="alternate"></link><link href="https://pablocaro.es/feeds/tags/reverse-engineering.atom.xml" rel="self"></link><id>https://pablocaro.es/</id><updated>2026-12-18T00:00:00+01:00</updated><subtitle>by Pablo Caro</subtitle><entry><title>Flashear un Boyue Likebook a Android 8.1 desde Linux con un parche ELF de 6 bytes</title><link href="https://pablocaro.es/likebook-android-8-linux-patch" rel="alternate"></link><published>2026-12-18T00:00:00+01:00</published><updated>2026-12-18T00:00:00+01:00</updated><author><name>Pablo Caro</name></author><id>tag:pablocaro.es,2026-12-18:/likebook-android-8-linux-patch</id><summary type="html">&lt;p&gt;Cómo arreglar el bloqueo USB de upgrade_tool v2.22 en Linux parcheando 6 bytes del binario ELF para actualizar un Boyue Likebook Muses (RK3368) de Android 6.0.1 a Android 8.1 en 79 segundos sin VM de Windows.&lt;/p&gt;</summary><content type="html">&lt;p&gt;Tenía un &lt;strong&gt;Boyue Likebook Muses&lt;/strong&gt; (&lt;code&gt;T78D&lt;/code&gt;, SoC Rockchip RK3368, 32 GB de eMMC Samsung, lápiz Wacom EMR, sin microSD) atascado en Android 6.0.1 (&lt;code&gt;BYRead-V2.3.3-2020042011&lt;/code&gt;). Cada reinicio lo devolvía a chino (&lt;code&gt;ro.product.locale=zh-CN&lt;/code&gt;) y llevaba un KOReader de 2020 (&lt;code&gt;v1.4&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;El firmware oficial de Android 8.1 existe desde 2021, pero si buscas cómo flashearlo desde Linux, todos los hilos de MobileRead y &lt;a href="https://shkspr.mobi/blog/2021/02/upgrading-the-boyue-likebook-ares-on-linux/"&gt;el artículo de Terence Eden sobre el Likebook Ares&lt;/a&gt; acaban en la misma conclusión: en Linux no funciona, monta una máquina virtual de Windows con &lt;code&gt;AndroidTool.exe&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;Al final resultó que el bloqueo que lleva cinco años mandando a la gente a Windows se resuelve cambiando &lt;strong&gt;6 bytes&lt;/strong&gt; en el binario de Rockchip &lt;code&gt;upgrade_tool&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img alt="Comparativa antes y después del parche ELF de 6 bytes en upgrade_tool" src="/images/likebook-android-8-linux-patch.jpg"&gt;&lt;/p&gt;
+&lt;h2 id="primero-no-confundir-el-modelo"&gt;Primero, no confundir el modelo&lt;a class="headerlink" href="#primero-no-confundir-el-modelo" title="Permanent link"&gt;&amp;para;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;Boyue reutilizó casi la misma carcasa en varios lectores con hardware distinto:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;T78D&lt;/code&gt;: Likebook &lt;strong&gt;Muses&lt;/strong&gt; (lápiz Wacom, 32 GB, sin microSD)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;T80D&lt;/code&gt;: Likebook &lt;strong&gt;Mars&lt;/strong&gt; (sin lápiz, con microSD)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;K78&lt;/code&gt; / &lt;code&gt;K78W&lt;/code&gt;: Likebook &lt;strong&gt;Ares&lt;/strong&gt; (lápiz Wacom, 32 GB, con microSD)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Antes de bajar nada conviene comprobar qué tienes delante con &lt;code&gt;adb shell getprop ro.product.device&lt;/code&gt; y verificar que la imagen (&lt;code&gt;update-534.img&lt;/code&gt; en mi caso) trae &lt;code&gt;ro.product.device=T78D&lt;/code&gt;. Un firmware cruzado aquí te deja un pisapapeles con pantalla de tinta electrónica.&lt;/p&gt;
+&lt;h2 id="el-muro-de-los-cinco-anos-en-linux"&gt;El muro de los cinco años en Linux&lt;a class="headerlink" href="#el-muro-de-los-cinco-anos-en-linux" title="Permanent link"&gt;&amp;para;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;Con las herramientas oficiales de Rockchip en Linux te encuentras con dos callejones sin salida según la versión que uses:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;upgrade_tool v1.21&lt;/code&gt;&lt;/strong&gt; (la vieja que aparece en guías antiguas) revienta al escribir las imágenes sparse de Android 8.1 (&lt;code&gt;system.img&lt;/code&gt;, &lt;code&gt;vendor.img&lt;/code&gt;, &lt;code&gt;oem.img&lt;/code&gt;) y deja el lector en un bucle infinito de &lt;em&gt;"erasing"&lt;/em&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;upgrade_tool v2.22&lt;/code&gt;&lt;/strong&gt; (SHA-256 &lt;code&gt;1e5ae18432087dfa7f03704efd9c2a4d383f82edd031850b2ab536a2d22e7cad&lt;/code&gt;) funciona perfecta en todos los comandos de solo lectura (&lt;code&gt;td&lt;/code&gt;, &lt;code&gt;rci&lt;/code&gt;, &lt;code&gt;rfi&lt;/code&gt;, &lt;code&gt;rsn&lt;/code&gt;, &lt;code&gt;pl&lt;/code&gt;). De hecho, con ella volqué sin problemas 125 MB de particiones críticas antes de tocar nada, incluida &lt;code&gt;wbf&lt;/code&gt; (la calibración de onda de la pantalla E-Ink). Pero en cuanto lanzas &lt;code&gt;uf&lt;/code&gt; para flashear, muere al instante:&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;Test Device Start
+Test Device Success
+Check Chip Start
+Check Chip Fail
+Note:Communication issues,Certainly please check usb,Completely please check device
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;h2 id="que-pasa-realmente-por-el-cable-usb"&gt;Qué pasa realmente por el cable USB&lt;a class="headerlink" href="#que-pasa-realmente-por-el-cable-usb" title="Permanent link"&gt;&amp;para;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;La pista estaba en el log que deja la propia herramienta en &lt;code&gt;~/upgrade_tool/log/Log2026-12-18.txt&lt;/code&gt;. Entre &lt;code&gt;Test Device Success&lt;/code&gt; y &lt;code&gt;Check Chip Start&lt;/code&gt; hay un salto exacto de cinco segundos:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;12:58:12  Test Device Start
+12:58:12  Test Device Success
+12:58:17  Error:RKU_Read_EX failed,err=-7
+12:58:17  ERROR:ReadCapability--&amp;gt;RKU_ReadCapability failed,err(-4)
+12:58:17  Check Chip Start
+12:58:22  Error:RKU_Write failed,err=-7
+12:58:22  ERROR:CheckChip--&amp;gt;RKU_ReadChipInfo failed,RetCode(-3)
+12:58:22  Check Chip Fail
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;La suerte es que &lt;code&gt;upgrade_tool v2.22&lt;/code&gt; viene &lt;strong&gt;sin strip&lt;/strong&gt; (con toda la tabla de símbolos &lt;code&gt;.symtab&lt;/code&gt; intacta). Pasándole &lt;code&gt;objdump -d -C&lt;/code&gt; se ve todo en dos minutos:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Al ejecutar &lt;code&gt;uf&lt;/code&gt;, &lt;code&gt;upgrade_tool&lt;/code&gt; llama a &lt;code&gt;CRKUsbComm::RKU_ReadCapability(unsigned char*)&lt;/code&gt; (en &lt;code&gt;0x44e750&lt;/code&gt;, offset de fichero &lt;code&gt;0x4e750&lt;/code&gt;), que envía el opcode USB CBW &lt;code&gt;0xAA&lt;/code&gt; de Rockchip y espera 5 segundos (&lt;code&gt;0x1388&lt;/code&gt; ms) en &lt;code&gt;libusb_bulk_transfer&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;El MiniLoader de Android 6.0 que trae el Boyue no implementa el opcode &lt;code&gt;0xAA&lt;/code&gt;. Ignora la petición, &lt;code&gt;libusb&lt;/code&gt; salta por timeout (&lt;code&gt;err=-7&lt;/code&gt;) y el endpoint bulk del lector queda colgado. El siguiente comando (&lt;code&gt;CheckChip -&amp;gt; RKU_ReadChipInfo&lt;/code&gt;) ni siquiera puede escribir (&lt;code&gt;err=-7&lt;/code&gt;, &lt;code&gt;RetCode(-3)&lt;/code&gt;).&lt;/li&gt;
+&lt;li&gt;El giro absurdo está en la función llamante, &lt;code&gt;CRKAndroidDevice::ReadCapability()&lt;/code&gt; (en &lt;code&gt;0x444770&lt;/code&gt;): &lt;strong&gt;ya gestiona un retorno &lt;code&gt;-4&lt;/code&gt; sin ningún problema&lt;/strong&gt; y sigue adelante en modo LBA estándar.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;El flasheo no fallaba porque faltase una capacidad en el hardware. Fallaba únicamente porque el paquete &lt;code&gt;0xAA&lt;/code&gt; salía por el cable y dejaba tieso al MiniLoader.&lt;/p&gt;
+&lt;h2 id="el-parche-de-6-bytes"&gt;El parche de 6 bytes&lt;a class="headerlink" href="#el-parche-de-6-bytes" title="Permanent link"&gt;&amp;para;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;Si &lt;code&gt;CRKUsbComm::RKU_ReadCapability&lt;/code&gt; devuelve &lt;code&gt;-4&lt;/code&gt; nada más entrar, &lt;code&gt;0xAA&lt;/code&gt; nunca toca el bus USB y el MiniLoader ni se entera. Respetando la instrucción &lt;code&gt;endbr64&lt;/code&gt; del prólogo (&lt;code&gt;0x4e750&lt;/code&gt;), solo hay que sobrescribir 6 bytes en el offset &lt;code&gt;0x4e754&lt;/code&gt; con &lt;code&gt;b8 fc ff ff ff c3&lt;/code&gt;:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="mh"&gt;000000000044e750&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;&amp;lt;&lt;/span&gt;&lt;span class="nf"&gt;CRKUsbComm::RKU_ReadCapability(unsigned char*)&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;:&lt;/span&gt;
+&lt;span class="x"&gt;  44e750: f3 0f 1e fa           endbr64&lt;/span&gt;
+&lt;span class="x"&gt;  44e754: b8 fc ff ff ff        mov    $0xfffffffc,%eax   ; -4 (no soportado)&lt;/span&gt;
+&lt;span class="x"&gt;  44e759: c3                    ret&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;He dejado el parcheador en Python puro (sin dependencias externas, lee directamente el ELF64 y busca &lt;code&gt;_ZN10CRKUsbComm18RKU_ReadCapabilityEPh&lt;/code&gt; en &lt;code&gt;.symtab&lt;/code&gt;) junto con la guía paso a paso en &lt;a href="https://github.com/pcaro/likebook-linux-flash"&gt;github.com/pcaro/likebook-linux-flash&lt;/a&gt;. No alojo binarios propietarios ni firmwares, solo el parcheador y las reglas.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;python3&lt;span class="w"&gt; &lt;/span&gt;patch_upgrade_tool.py&lt;span class="w"&gt; &lt;/span&gt;./upgrade_tool&lt;span class="w"&gt; &lt;/span&gt;./upgrade_tool_nocap
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;h2 id="dos-trucos-de-linux-que-ahorran-disgustos"&gt;Dos trucos de Linux que ahorran disgustos&lt;a class="headerlink" href="#dos-trucos-de-linux-que-ahorran-disgustos" title="Permanent link"&gt;&amp;para;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Regla udev para el reinicio a mitad del flasheo&lt;/strong&gt;: tras escribir el nuevo MiniLoader (&lt;code&gt;Download IDB&lt;/code&gt;), el lector se reinicia y vuelve a enumerarse en USB durante &lt;code&gt;Wait For Loader&lt;/code&gt;. Si ejecutas sin root o con permisos temporales, ahí se te corta el flasheo. Como ya comenté con &lt;a href="/vial-linux-udev"&gt;los permisos udev para Vial&lt;/a&gt;, lo limpio es dejar una regla en &lt;code&gt;/etc/udev/rules.d/99-rockchip.rules&lt;/code&gt;:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;SUBSYSTEM==&amp;quot;usb&amp;quot;, ATTR{idVendor}==&amp;quot;2207&amp;quot;, MODE=&amp;quot;0666&amp;quot;, TAG+=&amp;quot;uaccess&amp;quot;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;sudo&lt;span class="w"&gt; &lt;/span&gt;udevadm&lt;span class="w"&gt; &lt;/span&gt;control&lt;span class="w"&gt; &lt;/span&gt;--reload-rules
+sudo&lt;span class="w"&gt; &lt;/span&gt;udevadm&lt;span class="w"&gt; &lt;/span&gt;trigger&lt;span class="w"&gt; &lt;/span&gt;--subsystem-match&lt;span class="o"&gt;=&lt;/span&gt;usb&lt;span class="w"&gt; &lt;/span&gt;--attr-match&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="nv"&gt;idVendor&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="m"&gt;2207&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;strong&gt;Desatascar un Loader colgado sin reiniciar&lt;/strong&gt;: si antes probaste el &lt;code&gt;upgrade_tool&lt;/code&gt; sin parchear y el endpoint USB ya se quedó bloqueado (&lt;code&gt;Test Device Fail!&lt;/code&gt;), no hace falta forzar el apagado del lector. Un &lt;code&gt;ioctl&lt;/code&gt; con &lt;code&gt;USBDEVFS_RESET&lt;/code&gt; (&lt;code&gt;21780&lt;/code&gt;) desde Python resetea el dispositivo en caliente:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="nv"&gt;DEV&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="k"&gt;$(&lt;/span&gt;lsusb&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;awk&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;/2207:/ {printf &amp;quot;/dev/bus/usb/%s/%s&amp;quot;, $2, substr($4,1,3)}&amp;#39;&lt;/span&gt;&lt;span class="k"&gt;)&lt;/span&gt;
+python3&lt;span class="w"&gt; &lt;/span&gt;-c&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;import fcntl, os; fd = os.open(&amp;#39;&lt;/span&gt;&lt;span class="nv"&gt;$DEV&lt;/span&gt;&lt;span class="s2"&gt;&amp;#39;, os.O_WRONLY); fcntl.ioctl(fd, 21780, 0); os.close(fd)&amp;quot;&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;h2 id="el-flasheo-real-79-segundos"&gt;El flasheo real: 79 segundos&lt;a class="headerlink" href="#el-flasheo-real-79-segundos" title="Permanent link"&gt;&amp;para;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;Con el lector en modo Loader (&lt;code&gt;adb reboot bootloader&lt;/code&gt;), primero comprobé que &lt;code&gt;rcb&lt;/code&gt; fallaba al instante sin colgar el siguiente &lt;code&gt;td&lt;/code&gt; y volqué las particiones críticas (&lt;code&gt;lba0_loader_param&lt;/code&gt;, &lt;code&gt;wbf&lt;/code&gt;, &lt;code&gt;resource&lt;/code&gt;, &lt;code&gt;kernel&lt;/code&gt;, &lt;code&gt;boot&lt;/code&gt;, &lt;code&gt;recovery&lt;/code&gt;). Después, a por la imagen:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;./upgrade_tool_nocap&lt;span class="w"&gt; &lt;/span&gt;uf&lt;span class="w"&gt; &lt;/span&gt;update-534.img
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;El log habla solo. Cero segundos de espera en &lt;code&gt;ReadCapability&lt;/code&gt;, &lt;code&gt;Check Chip Success&lt;/code&gt; inmediato y las diez particiones de Android 8.1 escritas del tirón entre las &lt;code&gt;13:11:26&lt;/code&gt; y las &lt;code&gt;13:12:45&lt;/code&gt; desde Ubuntu 24.04 (Slimbook OS 24):&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;13:11:26  Test Device Success
+13:11:26  ERROR:ReadCapability--&amp;gt;RKU_ReadCapability failed,err(-4)
+13:11:26  Check Chip Start
+13:11:26  Check Chip Success
+13:11:26  INFO:CS(1)  (29856MB)  (SAMSUNG)
+13:11:26  Download IDB Start
+13:11:29  Download IDB Success
+13:11:29  Reset Device Success
+13:11:31  Wait For Loader Success
+13:11:31  Download Firmware Start
+13:11:31  ERROR:ReadCapability--&amp;gt;RKU_ReadCapability failed,err(-4)
+13:11:31  INFO:Start download image,total=3305184300,band=64,DirectLBA=0,First4Access=0,Gpt=0,Env=0
+...
+13:12:45  Download Firmware Success
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;En &lt;strong&gt;79 segundos&lt;/strong&gt; arrancó en Android 8.1 (&lt;code&gt;BYRead-V3.0.4-2021012818&lt;/code&gt;). Desde ahí, copia del &lt;code&gt;update.zip&lt;/code&gt; final por ADB y actualización local hasta &lt;code&gt;BYRead-V3.1.1-2021081711&lt;/code&gt;:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;adb&lt;span class="w"&gt; &lt;/span&gt;push&lt;span class="w"&gt; &lt;/span&gt;Muses-V3.1.1-update-712.zip&lt;span class="w"&gt; &lt;/span&gt;/storage/emulated/0/update.zip
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;El número de serie (&lt;code&gt;T78DACT219100128&lt;/code&gt;) y la partición &lt;code&gt;wbf&lt;/code&gt; quedaron intactos, el idioma español (&lt;code&gt;es-ES&lt;/code&gt;) por fin aguanta los reinicios y KOReader pasó de la versión de 2020 a &lt;code&gt;v2026.07.1&lt;/code&gt;. Todo sin tocar Windows.&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Repositorio&lt;/em&gt;: &lt;a href="https://github.com/pcaro/likebook-linux-flash"&gt;pcaro/likebook-linux-flash&lt;/a&gt; · &lt;em&gt;Contexto previo&lt;/em&gt;: &lt;a href="https://shkspr.mobi/blog/2021/02/upgrading-the-boyue-likebook-ares-on-linux/"&gt;Upgrading the Boyue Likebook Ares on Linux (Terence Eden)&lt;/a&gt;&lt;/p&gt;</content><category term="Linux"></category><category term="linux"></category><category term="rockchip"></category><category term="android"></category><category term="reverse-engineering"></category><category term="ereader"></category><category term="usb"></category><category term="python"></category></entry><entry><title>usb-rea: generar un driver Linux para un gadget USB que solo tiene app de Windows</title><link href="https://pablocaro.es/usb-rea-driver-linux" rel="alternate"></link><published>2026-11-27T00:00:00+01:00</published><updated>2026-11-27T00:00:00+01:00</updated><author><name>Pablo Caro</name></author><id>tag:pablocaro.es,2026-11-27:/usb-rea-driver-linux</id><summary type="html">&lt;p&gt;usb-rea captura el tráfico de la app de Windows de un dispositivo USB, deduce el protocolo con evidencias y escribe un driver pyusb para Linux.&lt;/p&gt;</summary><content type="html">&lt;p&gt;Si tienes un cajón con cacharros USB que solo funcionan con una app de Windows (un controlador RGB, la pantalla de un AIO, una lámpara "smart"), el problema es siempre el mismo: la app habla con el dispositivo, el protocolo no está documentado en ningún sitio y en Linux no hay nada. La salida clásica es Wireshark + usbmon + mirar bytes a mano y rezar.&lt;/p&gt;
 &lt;p&gt;&lt;a href="https://github.com/emirmrkaljevic/usb-rea"&gt;usb-rea&lt;/a&gt; hace justo el paso siguiente a Wireshark: lee la captura, deduce la estructura de los comandos y te escribe un informe y un driver &lt;code&gt;pyusb&lt;/code&gt; funcionando.&lt;/p&gt;
 &lt;p&gt;&lt;img alt="usb-rea en GitHub" src="/images/usb-rea.png"&gt;&lt;/p&gt;
 &lt;h2 id="que-hace-exactamente"&gt;Qué hace exactamente&lt;a class="headerlink" href="#que-hace-exactamente" title="Permanent link"&gt;&amp;para;&lt;/a&gt;&lt;/h2&gt;

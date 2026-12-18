@@ -1,0 +1,543 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="HandheldFriendly" content="True" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,400;0,700;1,400&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" href="https://pablocaro.es/theme/stylesheet/style.min.css">
+
+    <link id="dark-theme-style" rel="stylesheet" type="text/css"
+        disabled="disabled"
+    href="https://pablocaro.es/theme/stylesheet/dark-theme.min.css">
+
+    <link id="pygments-dark-theme" rel="stylesheet" type="text/css"
+            disabled="disabled"
+          href="https://pablocaro.es/theme/pygments/github.min.css">
+    <link id="pygments-light-theme" rel="stylesheet" type="text/css"
+          href="https://pablocaro.es/theme/pygments/github.min.css">
+
+
+  <link rel="stylesheet"
+        type="text/css"
+        href="https://pablocaro.es/theme/stork/stork.css" />
+
+  <link rel="stylesheet" type="text/css" href="https://pablocaro.es/theme/font-awesome/css/fontawesome.css">
+  <link rel="stylesheet" type="text/css" href="https://pablocaro.es/theme/font-awesome/css/brands.css">
+  <link rel="stylesheet" type="text/css" href="https://pablocaro.es/theme/font-awesome/css/solid.css">
+
+  <link rel="stylesheet" type="text/css" href="/extras/custom.css">
+
+  <link rel="shortcut icon" href="/theme/img/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/theme/img/favicon.ico" type="image/x-icon">
+
+  <!-- Chrome, Firefox OS and Opera -->
+  <meta name="theme-color" content="#333333">
+  <!-- Windows Phone -->
+  <meta name="msapplication-navbutton-color" content="#333333">
+  <!-- iOS Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Microsoft EDGE -->
+  <meta name="msapplication-TileColor" content="#333333">
+
+  <link href="https://pablocaro.es/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Anotaciones por Pablo Caro Atom">
+
+  <link href="https://pablocaro.es/feeds/all.rss.xml" type="application/rss+xml" rel="alternate" title="Anotaciones por Pablo Caro RSS">
+
+<script data-goatcounter="https://pcaro.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+
+
+
+
+
+
+ 
+
+<meta name="author" content="Pablo Caro" />
+<meta name="description" content="Cómo arreglar el bloqueo USB de upgrade_tool v2.22 en Linux parcheando 6 bytes del binario ELF para actualizar un Boyue Likebook Muses (RK3368) de Android 6.0.1 a Android 8.1 en 79 segundos sin VM de Windows." />
+<meta name="keywords" content="linux, rockchip, android, reverse-engineering, ereader, usb, python" />
+
+<link
+  rel="alternate"
+  href="https://pablocaro.es/likebook-android-8-linux-patch"
+  hreflang="es"
+/>
+<link
+  rel="alternate"
+  href="https://pablocaro.es/en/likebook-android-8-linux-patch"
+  hreflang="en"
+/>
+    <meta property="og:site_name" content="Anotaciones por Pablo Caro"/>
+  <meta property="og:title" content="Flashear un Boyue Likebook a Android 8.1 desde Linux con un parche ELF de 6 bytes"/>
+  <meta property="og:description" content="Cómo arreglar el bloqueo USB de upgrade_tool v2.22 en Linux parcheando 6 bytes del binario ELF para actualizar un Boyue Likebook Muses (RK3368) de Android 6.0.1 a Android 8.1 en 79 segundos sin VM de Windows."/>
+  <meta property="og:locale" content="en_US"/>
+  <meta property="og:url" content="https://pablocaro.es/likebook-android-8-linux-patch"/>
+  <meta property="og:type" content="article"/>
+  <meta property="article:published_time" content="2026-12-18 00:00:00+01:00"/>
+  <meta property="article:modified_time" content=""/>
+  <meta property="article:author" content="https://pablocaro.es/author/pablo-caro.html">
+  <meta property="article:section" content="Linux"/>
+  <meta property="article:tag" content="linux"/>
+  <meta property="article:tag" content="rockchip"/>
+  <meta property="article:tag" content="android"/>
+  <meta property="article:tag" content="reverse-engineering"/>
+  <meta property="article:tag" content="ereader"/>
+  <meta property="article:tag" content="usb"/>
+  <meta property="article:tag" content="python"/>
+  <meta property="og:image" content="/theme/img/profile.png">
+ 
+  <title>Anotaciones por Pablo Caro &ndash; Flashear un Boyue Likebook a Android 8.1 desde Linux con un parche ELF de 6 bytes</title>
+
+
+</head>
+<body class="light-theme">
+
+<aside>
+  <div>
+    <a href="https://pablocaro.es/">
+      <img src="/theme/img/profile.png" alt="Anotaciones" title="Anotaciones" />
+    </a>
+
+    <h1>
+      <a href="https://pablocaro.es/">Anotaciones</a>
+    </h1>
+
+    <p>by Pablo Caro</p>
+     <p style="font-size: 0.9em; font-style: italic; margin-bottom: 20px">
+      Volcando mi cerebro a internet. Colección de apuntes técnicos y soluciones que escribo para mi 'yo' del futuro, pero que comparto por si a alguien más le ahorran un dolor de cabeza.
+    </p>
+      <div class="stork">
+      <label for="sidebar-search" class="sr-only"
+        >Search articles</label
+      >
+      <div class="stork-input-wrap">
+      <input
+        id="sidebar-search"
+        class="stork-input"
+        type="text"
+        autocomplete="off"
+        name="q"
+        data-stork="sitesearch"
+        placeholder="Buscar..."
+        onclick="loadStorkIndex()"
+      />
+      </div>
+      <div class="stork-output" data-stork="sitesearch-output"></div>
+    </div>
+      <nav>
+      <ul class="list">
+             <li>
+          <a target="_self" href="http://x.com/pcaro">pcaro@X</a>
+        </li>
+        <li>
+          <a target="_self" href="https://github.com/pcaro/">pcaro@Github</a>
+        </li>
+        <li>
+          <a target="_self" href="https://www.linkedin.com/in/pcarorevuelta/">LinkedIn</a>
+        </li>
+      </ul>
+    </nav>
+      <nav class="sidebar-categories" aria-label="Categorías">
+                                                                                                                                 <a
+        href="https://pablocaro.es/category/ia.html"
+        class="sidebar-category"
+        title="ia (18)"
+      >
+        <img
+          src="/images/categories/ia.png"
+          alt="ia"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">ia</span>
+      </a>
+      <a
+        href="https://pablocaro.es/category/programacion.html"
+        class="sidebar-category"
+        title="Programación (80)"
+      >
+        <img
+          src="/images/categories/programacion.png"
+          alt="Programación"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Programación</span>
+      </a>
+      <a
+        href="https://pablocaro.es/category/linux.html"
+        class="sidebar-category"
+        title="Linux (14)"
+      >
+        <img
+          src="/images/categories/linux.png"
+          alt="Linux"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Linux</span>
+      </a>
+      <a
+        href="https://pablocaro.es/category/herramientas.html"
+        class="sidebar-category"
+        title="Herramientas (38)"
+      >
+        <img
+          src="/images/categories/herramientas.png"
+          alt="Herramientas"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Herramientas</span>
+      </a>
+      <a
+        href="https://pablocaro.es/category/infraestructura.html"
+        class="sidebar-category"
+        title="Infraestructura (49)"
+      >
+        <img
+          src="/images/categories/infraestructura.png"
+          alt="Infraestructura"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Infraestructura</span>
+      </a>
+      <a
+        href="https://pablocaro.es/category/documentacion.html"
+        class="sidebar-category"
+        title="Documentación (1)"
+      >
+        <img
+          src="/images/categories/documentacion.png"
+          alt="Documentación"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Documentación</span>
+      </a>
+      <a
+        href="https://pablocaro.es/category/finanzas.html"
+        class="sidebar-category"
+        title="Finanzas (1)"
+      >
+        <img
+          src="/images/categories/finanzas.png"
+          alt="Finanzas"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Finanzas</span>
+      </a>
+      <a
+        href="https://pablocaro.es/category/personal.html"
+        class="sidebar-category"
+        title="Personal (3)"
+      >
+        <img
+          src="/images/categories/personal.png"
+          alt="Personal"
+          width="1408"
+          height="768"
+          loading="lazy"
+        />
+        <span class="sidebar-category-label">Personal</span>
+      </a>
+    </nav>
+  </div>
+
+</aside>
+  <main>
+
+<nav>
+  <a href="https://pablocaro.es/">Inicio</a>
+
+  <a href="/archives.html">Archivo</a>
+  <a href="/categories.html">Categorías</a>
+  <a href="/tags.html">Etiquetas</a>
+  <a href="/search.html">Búsqueda</a>
+  <a href="/en/">English</a>
+   <a href="javascript:void(0)" onclick="theme.switch('dark')">🌙</a>
+  <a href="javascript:void(0)" onclick="theme.switch('light')">☀</a>
+   <a href="https://pablocaro.es/feeds/all.rss.xml">RSS</a>
+</nav>
+
+<article class="single">
+  <header>
+      <div class="translations">
+            <a href="https://pablocaro.es/en/likebook-android-8-linux-patch">Read in English</a>
+    </div>
+
+    <h1 id="likebook-android-8-linux-patch">Flashear un Boyue Likebook a Android 8.1 desde Linux con un parche ELF de 6 bytes</h1>
+    <p>
+      Publicado el 18 de December de 2026 en <a href="https://pablocaro.es/category/linux.html">Linux</a>     </p>
+  </header>
+
+ 
+  <div><p>Tenía un <strong>Boyue Likebook Muses</strong> (<code>T78D</code>, SoC Rockchip RK3368, 32 GB de eMMC Samsung, lápiz Wacom EMR, sin microSD) atascado en Android 6.0.1 (<code>BYRead-V2.3.3-2020042011</code>). Cada reinicio lo devolvía a chino (<code>ro.product.locale=zh-CN</code>) y llevaba un KOReader de 2020 (<code>v1.4</code>).</p>
+<p>El firmware oficial de Android 8.1 existe desde 2021, pero si buscas cómo flashearlo desde Linux, todos los hilos de MobileRead y <a href="https://shkspr.mobi/blog/2021/02/upgrading-the-boyue-likebook-ares-on-linux/">el artículo de Terence Eden sobre el Likebook Ares</a> acaban en la misma conclusión: en Linux no funciona, monta una máquina virtual de Windows con <code>AndroidTool.exe</code>.</p>
+<p>Al final resultó que el bloqueo que lleva cinco años mandando a la gente a Windows se resuelve cambiando <strong>6 bytes</strong> en el binario de Rockchip <code>upgrade_tool</code>.</p>
+<p><img alt="Comparativa antes y después del parche ELF de 6 bytes en upgrade_tool" src="/images/likebook-android-8-linux-patch.jpg"></p>
+<h2 id="primero-no-confundir-el-modelo">Primero, no confundir el modelo<a class="headerlink" href="#primero-no-confundir-el-modelo" title="Permanent link">&para;</a></h2>
+<p>Boyue reutilizó casi la misma carcasa en varios lectores con hardware distinto:</p>
+<ul>
+<li><code>T78D</code>: Likebook <strong>Muses</strong> (lápiz Wacom, 32 GB, sin microSD)</li>
+<li><code>T80D</code>: Likebook <strong>Mars</strong> (sin lápiz, con microSD)</li>
+<li><code>K78</code> / <code>K78W</code>: Likebook <strong>Ares</strong> (lápiz Wacom, 32 GB, con microSD)</li>
+</ul>
+<p>Antes de bajar nada conviene comprobar qué tienes delante con <code>adb shell getprop ro.product.device</code> y verificar que la imagen (<code>update-534.img</code> en mi caso) trae <code>ro.product.device=T78D</code>. Un firmware cruzado aquí te deja un pisapapeles con pantalla de tinta electrónica.</p>
+<h2 id="el-muro-de-los-cinco-anos-en-linux">El muro de los cinco años en Linux<a class="headerlink" href="#el-muro-de-los-cinco-anos-en-linux" title="Permanent link">&para;</a></h2>
+<p>Con las herramientas oficiales de Rockchip en Linux te encuentras con dos callejones sin salida según la versión que uses:</p>
+<ul>
+<li><strong><code>upgrade_tool v1.21</code></strong> (la vieja que aparece en guías antiguas) revienta al escribir las imágenes sparse de Android 8.1 (<code>system.img</code>, <code>vendor.img</code>, <code>oem.img</code>) y deja el lector en un bucle infinito de <em>"erasing"</em>.</li>
+<li><strong><code>upgrade_tool v2.22</code></strong> (SHA-256 <code>1e5ae18432087dfa7f03704efd9c2a4d383f82edd031850b2ab536a2d22e7cad</code>) funciona perfecta en todos los comandos de solo lectura (<code>td</code>, <code>rci</code>, <code>rfi</code>, <code>rsn</code>, <code>pl</code>). De hecho, con ella volqué sin problemas 125 MB de particiones críticas antes de tocar nada, incluida <code>wbf</code> (la calibración de onda de la pantalla E-Ink). Pero en cuanto lanzas <code>uf</code> para flashear, muere al instante:</li>
+</ul>
+<div class="highlight"><pre><span></span><code>Test Device Start
+Test Device Success
+Check Chip Start
+Check Chip Fail
+Note:Communication issues,Certainly please check usb,Completely please check device
+</code></pre></div>
+
+<h2 id="que-pasa-realmente-por-el-cable-usb">Qué pasa realmente por el cable USB<a class="headerlink" href="#que-pasa-realmente-por-el-cable-usb" title="Permanent link">&para;</a></h2>
+<p>La pista estaba en el log que deja la propia herramienta en <code>~/upgrade_tool/log/Log2026-12-18.txt</code>. Entre <code>Test Device Success</code> y <code>Check Chip Start</code> hay un salto exacto de cinco segundos:</p>
+<div class="highlight"><pre><span></span><code>12:58:12  Test Device Start
+12:58:12  Test Device Success
+12:58:17  Error:RKU_Read_EX failed,err=-7
+12:58:17  ERROR:ReadCapability--&gt;RKU_ReadCapability failed,err(-4)
+12:58:17  Check Chip Start
+12:58:22  Error:RKU_Write failed,err=-7
+12:58:22  ERROR:CheckChip--&gt;RKU_ReadChipInfo failed,RetCode(-3)
+12:58:22  Check Chip Fail
+</code></pre></div>
+
+<p>La suerte es que <code>upgrade_tool v2.22</code> viene <strong>sin strip</strong> (con toda la tabla de símbolos <code>.symtab</code> intacta). Pasándole <code>objdump -d -C</code> se ve todo en dos minutos:</p>
+<ol>
+<li>Al ejecutar <code>uf</code>, <code>upgrade_tool</code> llama a <code>CRKUsbComm::RKU_ReadCapability(unsigned char*)</code> (en <code>0x44e750</code>, offset de fichero <code>0x4e750</code>), que envía el opcode USB CBW <code>0xAA</code> de Rockchip y espera 5 segundos (<code>0x1388</code> ms) en <code>libusb_bulk_transfer</code>.</li>
+<li>El MiniLoader de Android 6.0 que trae el Boyue no implementa el opcode <code>0xAA</code>. Ignora la petición, <code>libusb</code> salta por timeout (<code>err=-7</code>) y el endpoint bulk del lector queda colgado. El siguiente comando (<code>CheckChip -&gt; RKU_ReadChipInfo</code>) ni siquiera puede escribir (<code>err=-7</code>, <code>RetCode(-3)</code>).</li>
+<li>El giro absurdo está en la función llamante, <code>CRKAndroidDevice::ReadCapability()</code> (en <code>0x444770</code>): <strong>ya gestiona un retorno <code>-4</code> sin ningún problema</strong> y sigue adelante en modo LBA estándar.</li>
+</ol>
+<p>El flasheo no fallaba porque faltase una capacidad en el hardware. Fallaba únicamente porque el paquete <code>0xAA</code> salía por el cable y dejaba tieso al MiniLoader.</p>
+<h2 id="el-parche-de-6-bytes">El parche de 6 bytes<a class="headerlink" href="#el-parche-de-6-bytes" title="Permanent link">&para;</a></h2>
+<p>Si <code>CRKUsbComm::RKU_ReadCapability</code> devuelve <code>-4</code> nada más entrar, <code>0xAA</code> nunca toca el bus USB y el MiniLoader ni se entera. Respetando la instrucción <code>endbr64</code> del prólogo (<code>0x4e750</code>), solo hay que sobrescribir 6 bytes en el offset <code>0x4e754</code> con <code>b8 fc ff ff ff c3</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="mh">000000000044e750</span><span class="w"> </span><span class="p">&lt;</span><span class="nf">CRKUsbComm::RKU_ReadCapability(unsigned char*)</span><span class="p">&gt;:</span>
+<span class="x">  44e750: f3 0f 1e fa           endbr64</span>
+<span class="x">  44e754: b8 fc ff ff ff        mov    $0xfffffffc,%eax   ; -4 (no soportado)</span>
+<span class="x">  44e759: c3                    ret</span>
+</code></pre></div>
+
+<p>He dejado el parcheador en Python puro (sin dependencias externas, lee directamente el ELF64 y busca <code>_ZN10CRKUsbComm18RKU_ReadCapabilityEPh</code> en <code>.symtab</code>) junto con la guía paso a paso en <a href="https://github.com/pcaro/likebook-linux-flash">github.com/pcaro/likebook-linux-flash</a>. No alojo binarios propietarios ni firmwares, solo el parcheador y las reglas.</p>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>patch_upgrade_tool.py<span class="w"> </span>./upgrade_tool<span class="w"> </span>./upgrade_tool_nocap
+</code></pre></div>
+
+<h2 id="dos-trucos-de-linux-que-ahorran-disgustos">Dos trucos de Linux que ahorran disgustos<a class="headerlink" href="#dos-trucos-de-linux-que-ahorran-disgustos" title="Permanent link">&para;</a></h2>
+<p><strong>Regla udev para el reinicio a mitad del flasheo</strong>: tras escribir el nuevo MiniLoader (<code>Download IDB</code>), el lector se reinicia y vuelve a enumerarse en USB durante <code>Wait For Loader</code>. Si ejecutas sin root o con permisos temporales, ahí se te corta el flasheo. Como ya comenté con <a href="/vial-linux-udev">los permisos udev para Vial</a>, lo limpio es dejar una regla en <code>/etc/udev/rules.d/99-rockchip.rules</code>:</p>
+<div class="highlight"><pre><span></span><code>SUBSYSTEM==&quot;usb&quot;, ATTR{idVendor}==&quot;2207&quot;, MODE=&quot;0666&quot;, TAG+=&quot;uaccess&quot;
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>udevadm<span class="w"> </span>control<span class="w"> </span>--reload-rules
+sudo<span class="w"> </span>udevadm<span class="w"> </span>trigger<span class="w"> </span>--subsystem-match<span class="o">=</span>usb<span class="w"> </span>--attr-match<span class="o">=</span><span class="nv">idVendor</span><span class="o">=</span><span class="m">2207</span>
+</code></pre></div>
+
+<p><strong>Desatascar un Loader colgado sin reiniciar</strong>: si antes probaste el <code>upgrade_tool</code> sin parchear y el endpoint USB ya se quedó bloqueado (<code>Test Device Fail!</code>), no hace falta forzar el apagado del lector. Un <code>ioctl</code> con <code>USBDEVFS_RESET</code> (<code>21780</code>) desde Python resetea el dispositivo en caliente:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">DEV</span><span class="o">=</span><span class="k">$(</span>lsusb<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">&#39;/2207:/ {printf &quot;/dev/bus/usb/%s/%s&quot;, $2, substr($4,1,3)}&#39;</span><span class="k">)</span>
+python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import fcntl, os; fd = os.open(&#39;</span><span class="nv">$DEV</span><span class="s2">&#39;, os.O_WRONLY); fcntl.ioctl(fd, 21780, 0); os.close(fd)&quot;</span>
+</code></pre></div>
+
+<h2 id="el-flasheo-real-79-segundos">El flasheo real: 79 segundos<a class="headerlink" href="#el-flasheo-real-79-segundos" title="Permanent link">&para;</a></h2>
+<p>Con el lector en modo Loader (<code>adb reboot bootloader</code>), primero comprobé que <code>rcb</code> fallaba al instante sin colgar el siguiente <code>td</code> y volqué las particiones críticas (<code>lba0_loader_param</code>, <code>wbf</code>, <code>resource</code>, <code>kernel</code>, <code>boot</code>, <code>recovery</code>). Después, a por la imagen:</p>
+<div class="highlight"><pre><span></span><code>./upgrade_tool_nocap<span class="w"> </span>uf<span class="w"> </span>update-534.img
+</code></pre></div>
+
+<p>El log habla solo. Cero segundos de espera en <code>ReadCapability</code>, <code>Check Chip Success</code> inmediato y las diez particiones de Android 8.1 escritas del tirón entre las <code>13:11:26</code> y las <code>13:12:45</code> desde Ubuntu 24.04 (Slimbook OS 24):</p>
+<div class="highlight"><pre><span></span><code>13:11:26  Test Device Success
+13:11:26  ERROR:ReadCapability--&gt;RKU_ReadCapability failed,err(-4)
+13:11:26  Check Chip Start
+13:11:26  Check Chip Success
+13:11:26  INFO:CS(1)  (29856MB)  (SAMSUNG)
+13:11:26  Download IDB Start
+13:11:29  Download IDB Success
+13:11:29  Reset Device Success
+13:11:31  Wait For Loader Success
+13:11:31  Download Firmware Start
+13:11:31  ERROR:ReadCapability--&gt;RKU_ReadCapability failed,err(-4)
+13:11:31  INFO:Start download image,total=3305184300,band=64,DirectLBA=0,First4Access=0,Gpt=0,Env=0
+...
+13:12:45  Download Firmware Success
+</code></pre></div>
+
+<p>En <strong>79 segundos</strong> arrancó en Android 8.1 (<code>BYRead-V3.0.4-2021012818</code>). Desde ahí, copia del <code>update.zip</code> final por ADB y actualización local hasta <code>BYRead-V3.1.1-2021081711</code>:</p>
+<div class="highlight"><pre><span></span><code>adb<span class="w"> </span>push<span class="w"> </span>Muses-V3.1.1-update-712.zip<span class="w"> </span>/storage/emulated/0/update.zip
+</code></pre></div>
+
+<p>El número de serie (<code>T78DACT219100128</code>) y la partición <code>wbf</code> quedaron intactos, el idioma español (<code>es-ES</code>) por fin aguanta los reinicios y KOReader pasó de la versión de 2020 a <code>v2026.07.1</code>. Todo sin tocar Windows.</p>
+<p><em>Repositorio</em>: <a href="https://github.com/pcaro/likebook-linux-flash">pcaro/likebook-linux-flash</a> · <em>Contexto previo</em>: <a href="https://shkspr.mobi/blog/2021/02/upgrading-the-boyue-likebook-ares-on-linux/">Upgrading the Boyue Likebook Ares on Linux (Terence Eden)</a></p></div>
+  <div class="tag-cloud">
+    <p>
+       <a href="https://pablocaro.es/tag/linux.html">linux</a>
+      <a href="https://pablocaro.es/tag/rockchip.html">rockchip</a>
+      <a href="https://pablocaro.es/tag/android.html">android</a>
+      <a href="https://pablocaro.es/tag/reverse-engineering.html">reverse-engineering</a>
+      <a href="https://pablocaro.es/tag/ereader.html">ereader</a>
+      <a href="https://pablocaro.es/tag/usb.html">usb</a>
+      <a href="https://pablocaro.es/tag/python.html">python</a>
+     </p>
+  </div>
+
+    <div class="neighbors">
+    <a class="btn float-left" href="https://pablocaro.es/usb-rea-driver-linux" title="usb-rea: generar un driver Linux para un gadget USB que solo tiene app de Windows">
+      <i class="fa fa-angle-left"></i> Artículo anterior
+    </a>
+  </div>
+   <div class="related-posts">
+    <h4>Te puede gustar</h4>
+    <ul class="related-posts">
+      <li>
+        <a href="https://pablocaro.es/usb-rea-driver-linux"
+          >usb-rea: generar un driver Linux para un gadget USB que solo tiene app de Windows</a
+        >
+      </li>
+      <li>
+        <a href="https://pablocaro.es/pyinotify-ejecutar-comando-cuando-se-modifica-un-fichero"
+          >pyinotify: Ejecutar comando cuando se modifica un fichero</a
+        >
+      </li>
+      <li>
+        <a href="https://pablocaro.es/convertir-filtros-de-kmail-a-filtros-sieve"
+          >Convertir filtros de kmail a filtros sieve</a
+        >
+      </li>
+      <li>
+        <a href="https://pablocaro.es/tdt-local-docker"
+          >La TDT española en el NAS: imagen Docker de tdt-local</a
+        >
+      </li>
+      <li>
+        <a href="https://pablocaro.es/opencode-sesiones-remotas-tailscale-pwa"
+          >OpenCode en el móvil: sesiones remotas con Tailscale y la web como PWA</a
+        >
+      </li>
+    </ul>
+  </div>
+  <!-- Disqus -->
+<div id="disqus_thread"></div>
+<script type="text/javascript">
+    var disqus_shortname = 'anotaciones';
+    (function() {
+        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>
+    Por favor, habilita JavaScript para ver los comentarios.
+</noscript>
+<!-- End Disqus -->
+ </article>
+
+<footer>
+<p>
+  &copy; 2026  - This work is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/3.0/deed.en_US" target="_blank">Creative Commons Attribution-ShareAlike</a>
+</p>
+<p>
+  Construido con <a
+    href="http://getpelican.com"
+    target="_blank"
+    >Pelican</a
+  > usando el tema <a href="http://bit.ly/flex-pelican" target="_blank">Flex</a
+  >    <script
+    id="dark-theme-script"
+    src="https://pablocaro.es/theme/dark-theme/dark-theme.min.js"
+    data-enable-auto-detect-theme="False"
+    data-default-theme="light"
+    type="text/javascript"
+  ></script>
+</p><p>
+  <a rel="license"
+     href="http://creativecommons.org/licenses/by-sa/3.0/"
+     target="_blank">
+    <img alt="Creative Commons License"
+         title="Creative Commons License"
+         style="border-width:0"
+           src="https://i.creativecommons.org/l/by-sa/3.0/80x15.png"
+         width="80"
+         height="15"/>
+  </a>
+</p></footer>  </main>
+
+<script type="application/ld+json">
+{
+  "@context" : "http://schema.org",
+  "@type" : "Blog",
+  "name": " Anotaciones por Pablo Caro ",
+  "url" : "https://pablocaro.es",
+  "image": "/theme/img/profile.png",
+  "description": ""
+}
+</script>  <script src="https://files.stork-search.net/releases/v1.6.0/stork.js"></script>
+  <script>
+    window.storkIndexLoaded = false;
+    window.loadStorkIndex = function () {
+      if (window.storkIndexLoaded) {
+        return;
+      }
+      if (typeof stork === 'undefined') {
+        setTimeout(window.loadStorkIndex, 100);
+        return;
+      }
+      var url = "https://pablocaro.es/search-index.st";
+      var opts = { showProgress: false };
+      stork.register("sitesearch", url, opts);
+      try {
+        stork.register("sitesearch-page", url, opts);
+      } catch (e) {
+        // Search page input not in DOM on this page — index still registered
+      }
+      window.storkIndexLoaded = true;
+    }
+  </script>
+
+
+  <button id="back-to-top" aria-label="Back to top" title="Back to top">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M10 16V4m0 0L5 9m5-5l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <script>
+  (function() {
+    var btn = document.getElementById('back-to-top');
+    if (!btn) return;
+    var ticking = false;
+    function onScroll() {
+      if (!ticking) {
+        requestAnimationFrame(function() {
+          btn.classList.toggle('visible', window.scrollY > 500);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }
+    btn.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    window.addEventListener('scroll', onScroll, { passive: true });
+  })();
+  </script>
+</body>
+</html>
