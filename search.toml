@@ -1,5 +1,6 @@
 [input]
-html_selector = "main"
+html_selector = "article.single"
+exclude_html_selector = ".translations, .related-posts, .neighbors"
 base_directory = "/home/runner/work/anotaciones/anotaciones/output"
 
 [[input.files]]

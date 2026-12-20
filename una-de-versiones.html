@@ -356,25 +356,77 @@
 }
 </script>  <script src="https://files.stork-search.net/releases/v1.6.0/stork.js"></script>
   <script>
-    window.storkIndexLoaded = false;
-    window.loadStorkIndex = function () {
-      if (window.storkIndexLoaded) {
-        return;
+    (function () {
+      var indexUrl = "https://pablocaro.es/search-index.st";
+      var registeredBoxes = {};
+      var wasmInitialized = false;
+
+      function registerBox(name, attempt) {
+        if (!name || registeredBoxes[name]) {
+          return;
+        }
+        var input = document.querySelector('input[data-stork="' + name + '"]');
+        if (!input) {
+          return;
+        }
+        if (typeof stork === "undefined") {
+          var nextAttempt = (attempt || 0) + 1;
+          if (nextAttempt <= 50) {
+            setTimeout(function () {
+              registerBox(name, nextAttempt);
+            }, 100);
+          }
+          return;
+        }
+        registeredBoxes[name] = true;
+        stork
+          .register(name, indexUrl, {
+            showProgress: false,
+            forceOverwrite: true,
+            minimumQueryLength: 2,
+          })
+          .then(function () {
+            // Stork shows "No files found." instead of running the query when
+            // the user typed while the index was still downloading.
+            if (input.value.trim().length > 0) {
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+          })
+          .catch(function (err) {
+            registeredBoxes[name] = false;
+            console.error("Stork search failed to load:", err);
+          });
       }
-      if (typeof stork === 'undefined') {
-        setTimeout(window.loadStorkIndex, 100);
-        return;
+
+      window.loadStorkIndex = function (boxName) {
+        if (boxName) {
+          registerBox(boxName);
+          return;
+        }
+        var active = document.activeElement;
+        if (active && active.dataset && active.dataset.stork) {
+          registerBox(active.dataset.stork);
+          return;
+        }
+        registerBox("sitesearch-page");
+        registerBox("sitesearch");
+      };
+
+      var inputs = document.querySelectorAll("input[data-stork]");
+      inputs.forEach(function (input) {
+        var name = input.dataset.stork;
+        input.addEventListener("focus", function () {
+          registerBox(name);
+        });
+        input.addEventListener("input", function () {
+          registerBox(name);
+        });
+      });
+
+      if (document.querySelector('input[data-stork="sitesearch-page"]')) {
+        registerBox("sitesearch-page");
       }
-      var url = "https://pablocaro.es/search-index.st";
-      var opts = { showProgress: false };
-      stork.register("sitesearch", url, opts);
-      try {
-        stork.register("sitesearch-page", url, opts);
-      } catch (e) {
-        // Search page input not in DOM on this page — index still registered
-      }
-      window.storkIndexLoaded = true;
-    }
+    })();
   </script>
 
 
