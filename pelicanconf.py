@@ -119,6 +119,11 @@ I18N_SUBSITES = {
         "SITE_DESCRIPTION": "My name is Pablo Caro — a software engineer. I am pcaro on Github and twitter. I build software of all kinds. This is my personal blog.",
         "FEED_ALL_ATOM": "feeds/all.atom.xml",
         "FEED_MAX_ITEMS": None,  # No limit on feed items
+        "STORK_INPUT_OPTIONS": {
+            "html_selector": "article.single",
+            "exclude_html_selector": ".translations, .related-posts, .neighbors",
+            "url_prefix": "/en",
+        },
         "LANDING_PAGE_ABOUT": {
             "title": "Building software innovatively",
             "details": """<div itemscope itemtype="http://schema.org/Person">
@@ -144,6 +149,10 @@ I18N_SUBSITES = {
 }
 
 STORK_VERSION = "1.6.0"
+STORK_INPUT_OPTIONS = {
+    "html_selector": "article.single",
+    "exclude_html_selector": ".translations, .related-posts, .neighbors",
+}
 
 MARKDOWN = {
     "extension_configs": {
