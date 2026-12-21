@@ -4,6 +4,11 @@ exclude_html_selector = ".translations, .related-posts, .neighbors"
 base_directory = "/home/runner/work/anotaciones/anotaciones/output"
 
 [[input.files]]
+path = "natbox-vps-barato.html"
+url = "/natbox-vps-barato"
+title = "natbox.io: VPS NAT desde 1 $/mes"
+
+[[input.files]]
 path = "likebook-android-8-linux-patch.html"
 url = "/likebook-android-8-linux-patch"
 title = "Flashear un Boyue Likebook a Android 8.1 desde Linux con un parche ELF de 6 bytes"
@@ -1022,6 +1027,11 @@ title = "Corrector ortográfico de firefox 2.0 en castellano"
 path = "primera-anotacion-de-prueba.html"
 url = "/primera-anotacion-de-prueba"
 title = "Primera anotación de prueba"
+
+[[input.files]]
+path = "natbox-vps-barato-en.html"
+url = "/en/natbox-vps-barato"
+title = "natbox.io: NAT VPS from $1/month"
 
 [[input.files]]
 path = "likebook-android-8-linux-patch-en.html"

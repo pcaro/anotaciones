@@ -5,6 +5,11 @@ url_prefix = "/en"
 base_directory = "/home/runner/work/anotaciones/anotaciones/output/en"
 
 [[input.files]]
+path = "natbox-vps-barato.html"
+url = "/natbox-vps-barato"
+title = "natbox.io: NAT VPS from $1/month"
+
+[[input.files]]
 path = "likebook-android-8-linux-patch.html"
 url = "/likebook-android-8-linux-patch"
 title = "Flashing a Boyue Likebook to Android 8.1 on Linux with a 6-byte ELF patch"
@@ -598,6 +603,11 @@ title = "Django: links in object list"
 path = "settings-vars-processor.html"
 url = "/settings-vars-processor"
 title = "Settings vars processor"
+
+[[input.files]]
+path = "natbox-vps-barato-es.html"
+url = "/../natbox-vps-barato"
+title = "natbox.io: VPS NAT desde 1 $/mes"
 
 [[input.files]]
 path = "likebook-android-8-linux-patch-es.html"
