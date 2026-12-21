@@ -4,6 +4,11 @@ exclude_html_selector = ".translations, .related-posts, .neighbors"
 base_directory = "/home/runner/work/anotaciones/anotaciones/output"
 
 [[input.files]]
+path = "ikea-kallsup-home-assistant.html"
+url = "/ikea-kallsup-home-assistant"
+title = "IKEA Kallsup en Home Assistant: de altavoz Bluetooth de 5 € a asistente de voz"
+
+[[input.files]]
 path = "natbox-vps-barato.html"
 url = "/natbox-vps-barato"
 title = "natbox.io: VPS NAT desde 1 $/mes"
@@ -1027,6 +1032,11 @@ title = "Corrector ortográfico de firefox 2.0 en castellano"
 path = "primera-anotacion-de-prueba.html"
 url = "/primera-anotacion-de-prueba"
 title = "Primera anotación de prueba"
+
+[[input.files]]
+path = "ikea-kallsup-home-assistant-en.html"
+url = "/en/ikea-kallsup-home-assistant"
+title = "IKEA Kallsup in Home Assistant: from €5 Bluetooth speaker to voice assistant"
 
 [[input.files]]
 path = "natbox-vps-barato-en.html"
