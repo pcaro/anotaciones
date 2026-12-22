@@ -4,6 +4,16 @@ exclude_html_selector = ".translations, .related-posts, .neighbors"
 base_directory = "/home/runner/work/anotaciones/anotaciones/output"
 
 [[input.files]]
+path = "pocket-id-oidc-passkeys.html"
+url = "/pocket-id-oidc-passkeys"
+title = "Pocket ID: SSO con passkeys para servicios self-hosted (y su app launcher)"
+
+[[input.files]]
+path = "model-capabilities-prime-radiant.html"
+url = "/model-capabilities-prime-radiant"
+title = "model-capabilities: tiers de modelos por dominio sobre models.dev"
+
+[[input.files]]
 path = "ikea-kallsup-home-assistant.html"
 url = "/ikea-kallsup-home-assistant"
 title = "IKEA Kallsup en Home Assistant: de altavoz Bluetooth de 5 € a asistente de voz"
@@ -1032,6 +1042,16 @@ title = "Corrector ortográfico de firefox 2.0 en castellano"
 path = "primera-anotacion-de-prueba.html"
 url = "/primera-anotacion-de-prueba"
 title = "Primera anotación de prueba"
+
+[[input.files]]
+path = "pocket-id-oidc-passkeys-en.html"
+url = "/en/pocket-id-oidc-passkeys"
+title = "Pocket ID: passkey-only SSO for self-hosted apps (plus an app launcher)"
+
+[[input.files]]
+path = "model-capabilities-prime-radiant-en.html"
+url = "/en/model-capabilities-prime-radiant"
+title = "model-capabilities: domain tiers for AI models on top of models.dev"
 
 [[input.files]]
 path = "ikea-kallsup-home-assistant-en.html"

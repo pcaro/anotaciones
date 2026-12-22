@@ -5,6 +5,16 @@ url_prefix = "/en"
 base_directory = "/home/runner/work/anotaciones/anotaciones/output/en"
 
 [[input.files]]
+path = "pocket-id-oidc-passkeys.html"
+url = "/pocket-id-oidc-passkeys"
+title = "Pocket ID: passkey-only SSO for self-hosted apps (plus an app launcher)"
+
+[[input.files]]
+path = "model-capabilities-prime-radiant.html"
+url = "/model-capabilities-prime-radiant"
+title = "model-capabilities: domain tiers for AI models on top of models.dev"
+
+[[input.files]]
 path = "ikea-kallsup-home-assistant.html"
 url = "/ikea-kallsup-home-assistant"
 title = "IKEA Kallsup in Home Assistant: from €5 Bluetooth speaker to voice assistant"
@@ -608,6 +618,16 @@ title = "Django: links in object list"
 path = "settings-vars-processor.html"
 url = "/settings-vars-processor"
 title = "Settings vars processor"
+
+[[input.files]]
+path = "pocket-id-oidc-passkeys-es.html"
+url = "/../pocket-id-oidc-passkeys"
+title = "Pocket ID: SSO con passkeys para servicios self-hosted (y su app launcher)"
+
+[[input.files]]
+path = "model-capabilities-prime-radiant-es.html"
+url = "/../model-capabilities-prime-radiant"
+title = "model-capabilities: tiers de modelos por dominio sobre models.dev"
 
 [[input.files]]
 path = "ikea-kallsup-home-assistant-es.html"
